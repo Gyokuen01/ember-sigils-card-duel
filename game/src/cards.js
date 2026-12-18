@@ -1,64 +1,84 @@
-// Ember Sigils card catalog: four original suits, sixteen duelists and spells.
-// Every card carries a cost in Ember, a Power that strikes, Vitality that
-// absorbs, and one keyword ability that fires when it enters a lane.
-
+// Ember Sigils II — card catalogue: 28 unique cards, 4 suits, 10 keywords,
+// and the five-warden ladder. Pure data, no logic.
 export const SUITS = {
-  ember: { name: "Ember", glyph: "▲", color: "#ff7a2f", deep: "#7a2405", lane: "Pyre Lane" },
-  tide: { name: "Tide", glyph: "●", color: "#2fd4c8", deep: "#065a63", lane: "Tide Lane" },
-  thorn: { name: "Thorn", glyph: "◆", color: "#b6e34a", deep: "#3d6210", lane: "Thorn Lane" },
-  gale: { name: "Gale", glyph: "✦", color: "#c792ff", deep: "#4b2382", lane: "Gale Lane" },
+  ember: { name: "Ember", color: "#ff6a3d", deep: "#7a1e08", shape: "flame" },
+  tide: { name: "Tide", color: "#3db9ff", deep: "#083a5c", shape: "wave" },
+  thorn: { name: "Thorn", color: "#5fe08a", deep: "#0d4a24", shape: "leaf" },
+  void: { name: "Void", color: "#c07dff", deep: "#3a1160", shape: "star" },
 };
 
-export const ABILITIES = {
-  burn: { label: "Burn", text: "Deal 2 to the enemy hero." },
-  spark: { label: "Spark", text: "Deal 3 to the weakest enemy in lane." },
-  ward: { label: "Ward", text: "Allies in lane gain +2 Vitality." },
-  surge: { label: "Surge", text: "Draw a card." },
-  drain: { label: "Drain", text: "Restore 3 Life to your hero." },
-  rally: { label: "Rally", text: "Allies in lane gain +1 Power." },
-  echo: { label: "Echo", text: "Copy the last ability played." },
-  pierce: { label: "Pierce", text: "Excess lane damage is doubled." },
+// keyword -> what it does, shown on the card and in the title-screen legend
+export const KEYWORDS = {
+  Burn: "2 damage to the enemy hero",
+  Spark: "1 damage to every enemy lane",
+  Ward: "+3 shield for your hero",
+  Surge: "+2 power while you trail on life",
+  Drain: "heal your hero for 2",
+  Rally: "+1 power to your other lanes",
+  Echo: "resonance counts double",
+  Pierce: "lane overflow damage is doubled",
+  Shatter: "destroy the weakest enemy card here",
+  Mend: "heal your hero for 3",
 };
 
-const card = (id, name, suit, cost, power, vitality, ability, epithet) =>
-  ({ id, name, suit, cost, power, vitality, ability, epithet });
-
-export const CATALOG = [
-  card("cinder-imp", "Cinder Imp", "ember", 1, 2, 1, "burn", "It laughs in sparks."),
-  card("ash-lancer", "Ash Lancer", "ember", 2, 3, 2, "spark", "First through the smoke."),
-  card("pyre-knight", "Pyre Knight", "ember", 4, 5, 4, "rally", "His banner never cools."),
-  card("magma-warden", "Magma Warden", "ember", 6, 7, 7, "pierce", "The mountain, walking."),
-  card("foam-sprite", "Foam Sprite", "tide", 1, 1, 2, "surge", "A whisper of the deep."),
-  card("reef-guard", "Reef Guard", "tide", 2, 2, 4, "ward", "It holds the shoreline."),
-  card("storm-singer", "Storm Singer", "tide", 3, 3, 3, "echo", "She harmonises with thunder."),
-  card("abyss-leviathan", "Abyss Leviathan", "tide", 7, 8, 8, "drain", "Older than the tide charts."),
-  card("briar-pup", "Briar Pup", "thorn", 1, 2, 2, "rally", "Small teeth, big courage."),
-  card("moss-elder", "Moss Elder", "thorn", 3, 2, 6, "drain", "Roots remember everything."),
-  card("thorn-duelist", "Thorn Duelist", "thorn", 3, 4, 3, "spark", "En garde, garden."),
-  card("worldroot", "Worldroot Titan", "thorn", 6, 6, 9, "ward", "The forest stands up."),
-  card("zephyr-thief", "Zephyr Thief", "gale", 1, 2, 1, "surge", "Gone before the bell."),
-  card("kite-rider", "Kite Rider", "gale", 2, 3, 2, "echo", "She rides the updraft home."),
-  card("void-harrier", "Void Harrier", "gale", 4, 5, 3, "burn", "It hunts between stars."),
-  card("tempest-queen", "Tempest Queen", "gale", 7, 8, 6, "pierce", "Every storm kneels."),
+// cost = energy, power = lane strength before modifiers.
+// Seven cards per suit; the 6-cost card of each suit is a Legend.
+export const CARDS = [
+  // Ember — aggression and burn
+  { id: "cinder-imp", name: "Cinder Imp", suit: "ember", cost: 1, power: 2, kw: "Burn" },
+  { id: "ash-runner", name: "Ash Runner", suit: "ember", cost: 1, power: 3, kw: null },
+  { id: "flare-adept", name: "Flare Adept", suit: "ember", cost: 2, power: 3, kw: "Spark" },
+  { id: "magma-brute", name: "Magma Brute", suit: "ember", cost: 3, power: 5, kw: null },
+  { id: "pyre-knight", name: "Pyre Knight", suit: "ember", cost: 3, power: 4, kw: "Pierce" },
+  { id: "ember-oracle", name: "Ember Oracle", suit: "ember", cost: 4, power: 5, kw: "Echo" },
+  { id: "solmara", name: "Solmara, First Flame", suit: "ember", cost: 6, power: 9, kw: "Burn", legend: true },
+  // Tide — shields and control
+  { id: "foam-sprite", name: "Foam Sprite", suit: "tide", cost: 1, power: 2, kw: "Ward" },
+  { id: "reef-guard", name: "Reef Guard", suit: "tide", cost: 2, power: 4, kw: null },
+  { id: "undertow", name: "Undertow Hex", suit: "tide", cost: 2, power: 2, kw: "Shatter" },
+  { id: "mist-warden", name: "Mist Warden", suit: "tide", cost: 3, power: 4, kw: "Ward" },
+  { id: "tidal-lancer", name: "Tidal Lancer", suit: "tide", cost: 4, power: 6, kw: "Pierce" },
+  { id: "pearl-seer", name: "Pearl Seer", suit: "tide", cost: 4, power: 4, kw: "Mend" },
+  { id: "nerevane", name: "Nerevane, Drowned Queen", suit: "tide", cost: 6, power: 8, kw: "Shatter", legend: true },
+  // Thorn — growth, rally, healing
+  { id: "seedling", name: "Briar Seedling", suit: "thorn", cost: 1, power: 2, kw: "Rally" },
+  { id: "thorn-scout", name: "Thorn Scout", suit: "thorn", cost: 1, power: 3, kw: null },
+  { id: "grove-mender", name: "Grove Mender", suit: "thorn", cost: 2, power: 3, kw: "Mend" },
+  { id: "briar-stag", name: "Briar Stag", suit: "thorn", cost: 3, power: 5, kw: "Rally" },
+  { id: "root-titan", name: "Root Titan", suit: "thorn", cost: 4, power: 7, kw: null },
+  { id: "spore-druid", name: "Spore Druid", suit: "thorn", cost: 3, power: 3, kw: "Echo" },
+  { id: "verdath", name: "Verdath, Heartwood", suit: "thorn", cost: 6, power: 9, kw: "Mend", legend: true },
+  // Void — drain and surge comebacks
+  { id: "shade-rat", name: "Shade Rat", suit: "void", cost: 1, power: 2, kw: "Drain" },
+  { id: "gloom-acolyte", name: "Gloom Acolyte", suit: "void", cost: 2, power: 3, kw: "Surge" },
+  { id: "void-reaver", name: "Void Reaver", suit: "void", cost: 3, power: 4, kw: "Drain" },
+  { id: "starless-eye", name: "Starless Eye", suit: "void", cost: 3, power: 3, kw: "Shatter" },
+  { id: "umbral-duelist", name: "Umbral Duelist", suit: "void", cost: 4, power: 6, kw: "Surge" },
+  { id: "eclipse-herald", name: "Eclipse Herald", suit: "void", cost: 5, power: 7, kw: "Echo" },
+  { id: "kaizhul", name: "Kaizhul, the Hollow Star", suit: "void", cost: 6, power: 10, kw: "Drain", legend: true },
 ];
 
-export const catalogById = new Map(CATALOG.map((c) => [c.id, c]));
+export const cardById = (id) => CARDS.find((c) => c.id === id);
 
-export function deckRecipe() {
-  // A 24-card duelling deck: cheap openers doubled, legends single.
-  const copies = { 1: 2, 2: 2, 3: 2, 4: 1, 6: 1, 7: 1 };
+// The ladder: five wardens, each with a face-up intent style the player
+// reads and counters. hp and energy scale; `suits` biases their deck.
+export const WARDENS = [
+  { name: "Ash Warden", title: "Keeper of the First Lane", hp: 24, energy: 3, suits: ["ember", "thorn"], style: "balanced" },
+  { name: "Mirela of the Reeds", title: "She drowns loud heroes", hp: 27, energy: 4, suits: ["tide", "thorn"], style: "guard" },
+  { name: "Brother Cindervow", title: "Every lane a pyre", hp: 30, energy: 4, suits: ["ember", "ember", "void"], style: "aggro" },
+  { name: "The Pearl Confessor", title: "She hears your hand", hp: 37, energy: 5, suits: ["tide", "void", "ember"], style: "control" },
+  { name: "Kaizhul's Herald", title: "Final door of the Hollow Star", hp: 38, energy: 5, suits: ["void", "ember", "tide", "thorn"], style: "legend" },
+];
+
+// The starting pool: every non-legend card, cheap staples twice.
+// freshCampaignDeck shuffles this and deals a 24-card deck from it;
+// the four Legends only enter through the between-warden draft.
+export function starterDeck() {
   const ids = [];
-  for (const c of CATALOG) {
-    const n = copies[c.cost] ?? 1;
-    for (let i = 0; i < n; i++) ids.push(c.id);
+  for (const c of CARDS) {
+    if (c.legend) continue;
+    ids.push(c.id);
+    if (c.cost <= 2) ids.push(c.id);
   }
   return ids;
-}
-
-export function suitOf(cardDef) {
-  return SUITS[cardDef.suit];
-}
-
-export function abilityOf(cardDef) {
-  return ABILITIES[cardDef.ability];
 }

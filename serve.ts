@@ -1,39 +1,45 @@
-// Tiny static server for play-testing Ember Sigils locally: node serve.ts
-// then open http://localhost:8080 in desktop Chrome. Standard library only.
-
+// Ember Sigils II — tiny static server for game/ (Node 22, stdlib only).
+// `node serve.ts` then open http://localhost:8080 — no build step, no network.
+import { createReadStream, statSync } from "node:fs";
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
-import { extname, join, normalize } from "node:path";
+import { extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = join(fileURLToPath(new URL(".", import.meta.url)), "game");
-const types: Record<string, string> = {
+const root = resolve(fileURLToPath(new URL("./game", import.meta.url)));
+const portArg = process.argv.indexOf("--port");
+const port = portArg >= 0 ? Number(process.argv[portArg + 1]) || 8080 : 8080;
+
+const MIME: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
-  ".json": "application/json",
-  ".png": "image/png",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
   ".jpg": "image/jpeg",
+  ".png": "image/png",
   ".svg": "image/svg+xml",
 };
 
-const server = createServer(async (req, res) => {
-  const url = new URL(req.url ?? "/", "http://localhost");
-  const rel = url.pathname === "/" ? "index.html" : url.pathname.slice(1);
-  const path = normalize(join(root, rel));
-  if (!path.startsWith(root)) {
-    res.writeHead(403).end("forbidden");
+createServer((request, response) => {
+  const url = new URL(request.url ?? "/", "http://localhost");
+  let pathname = decodeURIComponent(url.pathname);
+  if (pathname.endsWith("/")) pathname += "index.html";
+  const file = resolve(join(root, normalize(pathname)));
+  if (file !== root && !file.startsWith(root + sep)) {
+    response.writeHead(403).end("forbidden");
     return;
   }
   try {
-    const body = await readFile(path);
-    res.writeHead(200, { "content-type": types[extname(path)] ?? "application/octet-stream" });
-    res.end(body);
+    const stats = statSync(file);
+    if (!stats.isFile()) throw new Error("not a file");
+    response.writeHead(200, {
+      "content-type": MIME[extname(file).toLowerCase()] ?? "application/octet-stream",
+      "content-length": stats.size,
+      "cache-control": "no-store",
+    });
+    createReadStream(file).pipe(response);
   } catch {
-    res.writeHead(404).end("not found");
+    response.writeHead(404).end("not found");
   }
-});
-
-server.listen(8080, () => {
-  console.log("Ember Sigils at http://localhost:8080");
+}).listen(port, "127.0.0.1", () => {
+  console.log(`Ember Sigils II is on http://localhost:${port}`);
 });
